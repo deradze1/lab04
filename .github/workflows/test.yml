@@ -1,0 +1,31 @@
+name: Desk coverage
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build Tests -c Release
+      - name: Baseline
+        run: dotnet test Tests -c Release --no-build --filter Stage=Baseline --collect:"XPlat Code Coverage" --results-directory before
+      - name: Full suite
+        run: dotnet test Tests -c Release --no-build --collect:"XPlat Code Coverage" --results-directory after --logger "trx;LogFileName=run.trx"
+      - name: Coverage and timings
+        run: python report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Desk-reports
+          path: |
+            *.png
+            *.html
+            before/**/*.xml
+            after/**/*.xml
+            after/run.trx
+      - name: Require 100 percent
+        run: python report.py --check
