@@ -56,6 +56,9 @@ public class RepositoryTests {
         var employee = new Employee { Name = "Иван Петров" };
         int id = await new TicketService(u).Register(employee, "Не печатает принтер");
         db.ChangeTracker.Clear();
+        Assert.Equal(employee.Name, (await db.Employees.SingleAsync()).Name);
+        Assert.Equal(employee.Id, (await db.Tickets.SingleAsync()).EmployeeId);
+        db.ChangeTracker.Clear();
         var ticket = Assert.Single(await u.Tickets.ByEmployee(employee.Id));
         Assert.Equal(id, ticket.Id);
         Assert.Equal(employee.Id, ticket.EmployeeId);
@@ -96,3 +99,4 @@ public class RepositoryTests {
         Assert.Empty(repo.GetAll());
     }
 }
+
