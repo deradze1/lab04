@@ -10,14 +10,14 @@ for stage in ['before','after']:
         values = [name]
         for kind in ['line','branch']:
             if el is root:
-                hit, total = [int(el.get(kind+'s-'+k)) for k in ('covered','valid')]
+                hit, total = [int(el.get(('lines' if kind=='line' else 'branches')+'-'+k)) for k in ('covered','valid')]
             else:
                 lines = el.findall('./lines/line')
                 if kind == 'line':
                     hit, total = sum(int(l.get('hits'))>0 for l in lines),len(lines)
                 else:
                     counts = [l.get('condition-coverage').split('(')[1].strip(')').split('/')
-                              for l in lines if l.get('branch')=='true']
+                              for l in lines if l.get('branch','').lower()=='true']
                     hit,total = sum(int(c[0]) for c in counts),sum(int(c[1]) for c in counts)
             values.append(f'{hit}/{total} ({hit/total:.2%})' if total else '—')
         return '| '+' | '.join(values)+' |'
@@ -47,3 +47,5 @@ for stage in ['before','after']:
 for test in ET.parse('after/run.trx').iter():
     if 'duration' in test.attrib and 'testName' in test.attrib:
         print(test.get('testName'),test.get('duration'))
+
+
